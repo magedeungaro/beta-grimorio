@@ -491,6 +491,7 @@ html.ios-app{height:100vh}
 .sel-h.tl{left:-9px;top:-9px;cursor:nwse-resize}.sel-h.br{right:-9px;bottom:-9px;cursor:nwse-resize}
 .sel-h.tr{right:-9px;top:-9px;cursor:nesw-resize}.sel-h.bl{left:-9px;bottom:-9px;cursor:nesw-resize}
 .sel-bar button{height:32px;min-width:32px;padding:0 9px;border:none;border-radius:9px;background:transparent;color:#efeaff;font:600 12.5px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;display:flex;align-items:center;gap:5px;cursor:pointer;white-space:nowrap}
+.sel-bar button,.bm-rib,.add-page,.bx-del{touch-action:manipulation}
 .sel-bar button:active{background:rgba(200,182,255,.18)}
 .sel-bar svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .ov-box{font-family:Helvetica,Arial,sans-serif;line-height:1.25;white-space:pre-wrap;overflow-wrap:break-word;touch-action:none}
@@ -706,7 +707,7 @@ body.dragging .card{border-color:var(--accent);background:rgba(139,92,246,.12)}
       <p class="fine" id="privacyNote">Tudo acontece neste aparelho. O arquivo não é enviado pra lugar nenhum.</p>
       <p class="fine legal"><a href="privacidade.html" target="_blank" rel="noopener">Privacidade</a> · <a href="termos.html" target="_blank" rel="noopener">Termos de uso</a></p>
       <p class="made">feito por <a href="https://www.instagram.com/magenifica.dev/" target="_blank" rel="noopener">Magenifica</a></p>
-      <p class="fine ver">versão 2026.12.25-180213-beta</p>
+      <p class="fine ver">versão 2026.12.25-180715-beta</p>
     </div>
   </div>
   <div id="pages"></div>
@@ -2429,7 +2430,7 @@ const Unlock = (() => {
 
 /* ---------- oráculo: significado de uma palavra sussurrada (Wiktionary, só quando pedem) ---------- */
 const Oracle = (() => {
-  const WIKT = 'https://en.wiktionary.org', WIKT_PT = 'https://pt.wiktionary.org', KEY = 'grimorio.oracle', MAX = 150, UA = 'Grimorio/2026.12.25-180213-beta (https://grimorio.magenifica.dev)';
+  const WIKT = 'https://en.wiktionary.org', WIKT_PT = 'https://pt.wiktionary.org', KEY = 'grimorio.oracle', MAX = 150, UA = 'Grimorio/2026.12.25-180715-beta (https://grimorio.magenifica.dev)';
   const POS = { Noun:'substantivo', Verb:'verbo', Adjective:'adjetivo', Adverb:'advérbio', Pronoun:'pronome', Preposition:'preposição', Conjunction:'conjunção',
     Interjection:'interjeição', Determiner:'determinante', Article:'artigo', Numeral:'numeral', Particle:'partícula', 'Proper noun':'nome próprio', Phrase:'expressão',
     'Prepositional phrase':'expressão', Idiom:'expressão idiomática', Prefix:'prefixo', Suffix:'sufixo', Contraction:'contração', Abbreviation:'abreviação', Initialism:'sigla', Acronym:'acrônimo' };
@@ -4375,6 +4376,7 @@ viewer.addEventListener('pointercancel', pointerEnd);
 
 // iPad: impede a rolagem/lupa do sistema quando é a caneta encostando
 viewer.addEventListener('touchstart', e => {
+  if (e.target.closest?.('.sel-bar,.bm-rib,.add-page,.bx-del')) return;   // botões: sem o clique do sistema, a Apple Pencil não apertava
   if ([...e.touches].some(t => t.touchType === 'stylus')) e.preventDefault();
 }, { passive:false });
 viewer.addEventListener('contextmenu', e => e.preventDefault());
