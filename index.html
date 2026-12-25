@@ -691,7 +691,7 @@ body.dragging .card{border-color:var(--accent);background:rgba(139,92,246,.12)}
       <p class="fine" id="privacyNote">Tudo acontece neste aparelho. O arquivo não é enviado pra lugar nenhum.</p>
       <p class="fine legal"><a href="privacidade.html" target="_blank" rel="noopener">Privacidade</a> · <a href="termos.html" target="_blank" rel="noopener">Termos de uso</a></p>
       <p class="made">feito por <a href="https://www.instagram.com/magenifica.dev/" target="_blank" rel="noopener">Magenifica</a></p>
-      <p class="fine ver">versão 2026.12.25-143938-beta</p>
+      <p class="fine ver">versão 2026.12.25-152113-beta</p>
     </div>
   </div>
   <div id="pages"></div>
@@ -1612,6 +1612,7 @@ function waxSeal(color, pat, name){
     + at(.55, .7, '#000', .45) + at(-.45, -.55, '#fff', .35) + at(0, 0, mixHex(color, '#ffffff', .12), 1);
 }
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c]);
+const paperDims = pp => [PAPER_SIZES[pp.size][1], pp.tall || PAPER_SIZES[pp.size][2]];   // tall: folha mais comprida (ocarina no rolo)
 const paperStr = pp => `v1|${pp.kind}|${pp.size}|${pp.tone}`;
 function parsePaper(t){
   const [v, kind, size, tone] = String(t || '').split('|');
@@ -1619,7 +1620,7 @@ function parsePaper(t){
 }
 // desenho do papel (em pontos do PDF, origem embaixo à esquerda)
 function paperOps(pp){
-  const [, w, h] = PAPER_SIZES[pp.size], [, bg, line] = PAPER_TONES[pp.tone], f = v => +v.toFixed(2);
+  const [w, h] = paperDims(pp), [, bg, line] = PAPER_TONES[pp.tone], f = v => +v.toFixed(2);
   const rgb = hex => hexToRgb(hex).map(v => +v.toFixed(3)).join(' ');
   if (isParch(pp.kind)) return isScroll(pp) ? `q 0.925 0.85 0.68 rg 0 -3 ${f(w)} ${f(h + 6)} re f Q\n` : `q 0.925 0.85 0.68 rg 0 0 ${f(w)} ${f(h)} re f Q\n`;
   if (isScroll(pp)) return scrollOps(pp, w, h, bg, line, f, rgb);
@@ -1767,26 +1768,30 @@ const PARCH_GS = { PA1:{ Type:'ExtGState', ca:.045, CA:.045 }, PA2:{ Type:'ExtGS
 // ---------- pauta musical (5 linhas, sem clave) + notas de ocarina ----------
 // furos vistos por quem toca: [x, y, raio] numa caixa de largura 100 (y pra baixo). Letras das notas = furos tampados.
 const OCARINAS = {
-  4:{ nm:'4 furos', w:100, h:78, rows:[3, 3, 2], max:92,
+  4:{ nm:'4 furos', w:100, h:78, rows:[3, 3, 2], max:92, roll:170,
     holes:{ m:[34, 24, 11], M:[66, 24, 11], i:[31, 53, 11], I:[69, 53, 11] },
     body:[50, 39, 46, 38],
-    notes:[['D\\363', 'm i M I'], ['R\\351', 'm i I'], ['Mi', 'm i M'], ['F\\341', 'm i'], ['Sol', 'i I'], ['L\\341', 'i'], ['Si', 'M'], ['D\\363 agudo', '']] },
-  6:{ nm:'6 furos', w:100, h:102, rows:[3, 4, 3], max:84,
+    notes:[['C3 \\267 D\\3633', 'm i M I'], ['D3 \\267 R\\3513', 'm i I'], ['E3 \\267 Mi3', 'm i M'], ['F3 \\267 F\\3413', 'm i'], ['G3 \\267 Sol3', 'i I'], ['A3 \\267 L\\3413', 'i'], ['B3 \\267 Si3', 'M'], ['C4 \\267 D\\3634', '']] },
+  6:{ nm:'6 furos', w:100, h:102, rows:[3, 4, 3], max:84, roll:190,
     holes:{ m:[34, 24, 11], M:[66, 24, 11], i:[31, 53, 11], I:[69, 53, 11], t:[30, 92, 9], T:[70, 92, 9] },
     body:[50, 39, 46, 38],
-    notes:[['D\\363', 'm i M I t T'], ['R\\351', 'm i I t T'], ['Mi', 'm i M t T'], ['F\\341', 'm i t T'], ['Sol', 'i I t T'], ['L\\341', 'i t T'], ['Si', 'M t T'], ['D\\363 agudo', 't T'], ['R\\351 agudo', 't'], ['Mi agudo', '']] },
+    notes:[['C3 \\267 D\\3633', 'm i M I t T'], ['D3 \\267 R\\3513', 'm i I t T'], ['E3 \\267 Mi3', 'm i M t T'], ['F3 \\267 F\\3413', 'm i t T'], ['G3 \\267 Sol3', 'i I t T'], ['A3 \\267 L\\3413', 'i t T'], ['B3 \\267 Si3', 'M t T'], ['C4 \\267 D\\3634', 't T'], ['D4 \\267 R\\3514', 't'], ['E4 \\267 Mi4', '']] },
   // transversal, no formato das tablaturas: letra = nota, i/m/r/p = dedos da esquerda, I/M/R/P = da direita, s/S = furinhos, t/T = polegares
-  12:{ nm:'12 furos', w:222, h:112, rows:[2, 3, 3, 3, 2], max:150, tab:true,
+  12:{ nm:'12 furos', w:222, h:112, rows:[3, 3, 3, 3, 3, 3, 3], max:150, roll:250, tab:true,
     holes:{ i:[19, 25, 8.6], m:[45, 18, 8.6], r:[71, 15, 8.6], p:[96, 13, 8.6], I:[103, 43, 8.6], M:[129, 35, 8.6], R:[153, 28, 8.6], P:[177, 21, 8.6], s:[51, 35, 5.6], S:[123, 17, 5.6], t:[14, 73, 10.5], T:[79, 92, 10.5] },
-    notes:[['L\\341 grave', 'p r m i I M R P s S t T', 'A'], ['Si grave', 'p r m i I M R P S t T', 'B'], ['D\\363', 'p r m i I M R P t T', 'C'],
-      ['R\\351', 'p r m i I M R t T', 'D'], ['Mi', 'p r m i I M t T', 'E'], ['F\\341', 'p r m i I t T', 'F'], ['Sol', 'p r m i t T', 'G'],
-      ['L\\341', 'p m i t T', 'A'], ['Si', 'p i t T', 'B'], ['D\\363 agudo', 'p t T', 'C'],
-      ['R\\351 agudo', 'p T', 'D'], ['Mi agudo', 'p', 'E'], ['F\\341 agudo', '', 'F']] },
+    notes:[['L\\3412', 'p r m i I M R P s S t T', 'A2'], ['L\\3412# = B2b', 'p r m i I M R P s t T', 'A2#'], ['Si2 = C3b', 'p r m i I M R P S t T', 'B2'],
+      ['D\\3633', 'p r m i I M R P t T', 'C3'], ['D\\3633# = D3b', 'p r m i I M R S t T', 'C3#'], ['R\\3513', 'p r m i I M R t T', 'D3'],
+      ['R\\3513# = E3b', 'p r m i I M S t T', 'D3#'], ['Mi3 = F3b', 'p r m i I M t T', 'E3'], ['F\\3413', 'p r m i I t T', 'F3'],
+      ['F\\3413# = G3b', 'p r m i R t T', 'F3#'], ['Sol3', 'p r m i t T', 'G3'], ['Sol3# = A3b', 'p m i R t T', 'G3#'],
+      ['L\\3413', 'p m i t T', 'A3'], ['L\\3413# = B3b', 'p i R t T', 'A3#'], ['Si3 = C4b', 'p i t T', 'B3'],
+      ['D\\3634', 'p t T', 'C4'], ['D\\3634# = D4b', 'p R T', 'C4#'], ['R\\3514', 'p T', 'D4'],
+      ['R\\3514# = E4b', 'p R', 'D4#'], ['Mi4 = F4b', 'p', 'E4'], ['F\\3414', '', 'F4']] },
 };
-const HELV_B = { ' ':278, a:556, d:611, e:556, g:611, o:611, r:389, u:611, v:556, D:722, R:722, M:833, F:611, S:667, L:611, i:278, l:278, '\\363':611, '\\351':556, '\\341':556 };
+const HELV_B = { ' ':278, a:556, d:611, e:556, g:611, o:611, r:389, u:611, v:556, D:722, R:722, M:833, F:611, S:667, L:611, i:278, l:278, '\\363':611, '\\351':556, '\\341':556, '\\267':278, C:722, A:722, B:722, E:667, G:778 };
 const helvW = t => (t.match(/\\\d{3}|./g) || []).reduce((n, c) => n + (HELV_B[c] || 600), 0) / 1000;
 function ocarinaOps(o, x0, x1, top, bottom, ink, pop, f){
-  const K = .5523, cell = Math.min((x1 - x0) / Math.max(...o.rows), o.max * 1.35), sc = Math.min(cell * .92, o.max) / o.w, fs = o.tab ? 17 * sc : Math.min(11, cell * .15);
+  const K = .5523, cell = Math.min((x1 - x0) / Math.max(...o.rows), o.max * 1.35), nr = o.rows.length,
+    sc = Math.min(cell * .92, o.max, o.tab ? ((top - bottom - 12 * (nr - 1)) / nr) * o.w / o.h : Infinity) / o.w, fs = o.tab ? 15.5 * sc : Math.min(11, cell * .13);
   const head = o.tab ? 0 : fs * 1.35, body = head + o.h * sc, rowH = body + Math.min(30, (top - bottom - body * o.rows.length) / (o.rows.length - 1));
   const ell = (cx, cy, rx, ry) => `${f(cx + rx)} ${f(cy)} m ${f(cx + rx)} ${f(cy + ry * K)} ${f(cx + rx * K)} ${f(cy + ry)} ${f(cx)} ${f(cy + ry)} c ${f(cx - rx * K)} ${f(cy + ry)} ${f(cx - rx)} ${f(cy + ry * K)} ${f(cx - rx)} ${f(cy)} c `
     + `${f(cx - rx)} ${f(cy - ry * K)} ${f(cx - rx * K)} ${f(cy - ry)} ${f(cx)} ${f(cy - ry)} c ${f(cx + rx * K)} ${f(cy - ry)} ${f(cx + rx)} ${f(cy - ry * K)} ${f(cx + rx)} ${f(cy)} c h `;
@@ -1797,7 +1802,7 @@ function ocarinaOps(o, x0, x1, top, bottom, ink, pop, f){
     const X = v => cx + (v - o.w / 2) * sc, Y = v => y - head - v * sc, P = (...v) => v.map((q, i) => f(i % 2 ? Y(q) : X(q))).join(' ');
     if (o.tab){
       out += `${P(18, 3)} m ${P(60, -2, 214, -4, 221, 10)} c ${P(224, 30, 130, 40, 92, 66)} c ${P(66, 84, 56, 98, 48, 112)} c ${P(38, 112, 28, 110, 21, 104)} c ${P(31, 81)} l ${P(33, 66, 8, 52, 3, 32)} c ${P(-2, 14, 2, 5, 18, 3)} c h S\n`;
-      out += text('OcaL', 30 * sc, X(104), Y(105), letter) + text('OcaF', fs, X(130), Y(105), nm);
+      out += text('OcaL', 29 * sc, X(104), Y(92), letter) + text('OcaF', fs, X(104), Y(110), nm);
     } else {
       const [bx, by, brx, bry] = o.body;
       out += text('OcaF', fs, cx - helvW(nm) * fs / 2, y - fs * .8, nm) + ell(X(bx), Y(by), brx * sc, bry * sc) + 'S\n';
@@ -1808,18 +1813,18 @@ function ocarinaOps(o, x0, x1, top, bottom, ink, pop, f){
 }
 // oca: undefined = folha comum; '' = 1ª folha (lugar do título); '4'/'6'/'12' = 1ª folha só com título + tabelinha
 function musicOps(pp, oca){
-  const [, w, h] = PAPER_SIZES[pp.size], f = v => +v.toFixed(2), sc = isScroll(pp), parch = isParch(pp.kind);
+  const [w, h] = paperDims(pp), f = v => +v.toFixed(2), sc = isScroll(pp), parch = isParch(pp.kind);
   const line = parch ? '0.45 0.31 0.14' : hexToRgb(PAPER_TONES[pp.tone][2]).map(v => +(v * .72).toFixed(3)).join(' '), ink = parch ? '0.27 0.16 0.06' : '0.24 0.19 0.36', pop = parch ? '0.5 0.11 0.18' : '0.43 0.16 0.72';
   const small = pp.size === 'a5' || sc, gap = (small ? 2.4 : 2.7) * MM, m = (sc ? parch ? 15 : 11 : small ? parch ? 14 : 10 : parch ? 17 : 13) * MM;
   const step = sc ? h / 7 : (small ? 23 : 26) * MM, first = sc ? h - (step - 4 * gap) / 2 : h - (small ? 20 : 26) * MM;   // no rolo o ritmo fecha certinho na emenda
   let limit = Infinity, head = '';
   if (oca !== undefined){
-    const ty = h - (sc ? 17 : small ? 25 : 30) * MM, tw = w * .31, d = 2.6;   // linha do título com um losango no meio
+    const ty = h - (sc ? 28 : small ? 36 : 42) * MM, tw = w * .31, d = 2.6;   // linha do título com um losango no meio
     head = `q ${ink} RG ${ink} rg 0.7 w ${f(w / 2 - tw)} ${f(ty)} m ${f(w / 2 - 7)} ${f(ty)} l ${f(w / 2 + 7)} ${f(ty)} m ${f(w / 2 + tw)} ${f(ty)} l S ${f(w / 2 - d)} ${f(ty)} m ${f(w / 2)} ${f(ty + d)} l ${f(w / 2 + d)} ${f(ty)} l ${f(w / 2)} ${f(ty - d)} l h f Q\n`;
     limit = ty - 9 * MM;
     if (OCARINAS[oca]){
       const mx = Math.min(m, 12 * MM);   // folha só da ocarina: as pautas começam na próxima
-      return head + ocarinaOps(OCARINAS[oca], mx, w - mx, ty - 9 * MM, 12 * MM, ink, pop, f);
+      return head + ocarinaOps(OCARINAS[oca], mx, w - mx, ty - 15 * MM, 10 * MM, ink, pop, f);
     }
   }
   let o = `q ${line} RG 0.6 w\n`;
@@ -1834,16 +1839,16 @@ const ocaSeg = cur => [['', 'Sem'], ...Object.entries(OCARINAS).map(([k, o]) => 
 const ocaExtra = (kind, oca) => isMusic(kind) && OCARINAS[oca] ? 1 : 0;
 // adiciona n páginas de caderno ao documento (o papel é um XObject só, compartilhado)
 function addPaperPages(doc, pp, n, oca){
-  const [, w, h] = PAPER_SIZES[pp.size], ctx = doc.context;
-  const parch = isParch(pp.kind), music = isMusic(pp.kind), ops = paperOps(pp);
-  const form = body => ctx.register(ctx.flateStream(body, { Type:'XObject', Subtype:'Form', FormType:1, BBox:isScroll(pp) ? [0, -3, w, h + 3] : [0, 0, w, h], Resources:{ ...(parch ? { ExtGState:PARCH_GS } : {}), ...(music ? { Font:{ OcaF:{ Type:'Font', Subtype:'Type1', BaseFont:'Helvetica-Bold', Encoding:'WinAnsiEncoding' }, OcaL:{ Type:'Font', Subtype:'Type1', BaseFont:'Times-BoldItalic', Encoding:'WinAnsiEncoding' } } } : {}) } }));
+  const ctx = doc.context;
+  const parch = isParch(pp.kind), music = isMusic(pp.kind), ops = paperOps(pp), [w, h0] = paperDims(pp);
+  const form = (body, h = h0) => ctx.register(ctx.flateStream(body, { Type:'XObject', Subtype:'Form', FormType:1, BBox:isScroll(pp) ? [0, -3, w, h + 3] : [0, 0, w, h], Resources:{ ...(parch ? { ExtGState:PARCH_GS } : {}), ...(music ? { Font:{ OcaF:{ Type:'Font', Subtype:'Type1', BaseFont:'Helvetica-Bold', Encoding:'WinAnsiEncoding' }, OcaL:{ Type:'Font', Subtype:'Type1', BaseFont:'Times-BoldItalic', Encoding:'WinAnsiEncoding' } } } : {}) } }));
   const staff = music ? musicOps(pp) : '', shared = parch ? null : form(ops + staff);
   for (let i = 0; i < n; i++){
-    const page = doc.addPage([w, h]);
     // no pergaminho a textura vem antes da pauta, pra pauta ficar por cima
     const top = music && oca !== undefined && i === 0;   // título e ocarina: uma vez só, na primeira folha
-    const over = top ? musicOps(pp, oca) : staff;
-    const xo = parch ? form(ops + (isScroll(pp) ? scrollParchOps : parchmentOps)(w, h, (Math.random() * 2 ** 32) ^ (doc.getPageCount() * 7919)) + over) : top ? form(ops + over) : shared;
+    const pq = top && isScroll(pp) && OCARINAS[oca] ? { ...pp, tall:OCARINAS[oca].roll * MM } : pp, [, h] = paperDims(pq), page = doc.addPage([w, h]);
+    const base = pq === pp ? ops : paperOps(pq), over = top ? musicOps(pq, oca) : staff;
+    const xo = parch ? form(base + (isScroll(pp) ? scrollParchOps : parchmentOps)(w, h, (Math.random() * 2 ** 32) ^ (doc.getPageCount() * 7919)) + over, h) : top ? form(base + over, h) : shared;
     page.node.setXObject(PDFName.of('GrimPaper'), xo);
     page.node.addContentStream(ctx.register(ctx.flateStream('q /GrimPaper Do Q\n')));
   }
@@ -2406,7 +2411,7 @@ const Unlock = (() => {
 
 /* ---------- oráculo: significado de uma palavra sussurrada (Wiktionary, só quando pedem) ---------- */
 const Oracle = (() => {
-  const WIKT = 'https://en.wiktionary.org', WIKT_PT = 'https://pt.wiktionary.org', KEY = 'grimorio.oracle', MAX = 150, UA = 'Grimorio/2026.12.25-143938-beta (https://grimorio.magenifica.dev)';
+  const WIKT = 'https://en.wiktionary.org', WIKT_PT = 'https://pt.wiktionary.org', KEY = 'grimorio.oracle', MAX = 150, UA = 'Grimorio/2026.12.25-152113-beta (https://grimorio.magenifica.dev)';
   const POS = { Noun:'substantivo', Verb:'verbo', Adjective:'adjetivo', Adverb:'advérbio', Pronoun:'pronome', Preposition:'preposição', Conjunction:'conjunção',
     Interjection:'interjeição', Determiner:'determinante', Article:'artigo', Numeral:'numeral', Particle:'partícula', 'Proper noun':'nome próprio', Phrase:'expressão',
     'Prepositional phrase':'expressão', Idiom:'expressão idiomática', Prefix:'prefixo', Suffix:'sufixo', Contraction:'contração', Abbreviation:'abreviação', Initialism:'sigla', Acronym:'acrônimo' };
@@ -3070,9 +3075,9 @@ function shiftedPg(pg, dy){ const vp = pg.vp; return { ...pg, vp:{ scale:vp.scal
 // traços dos pedaços vizinhos que passam da emenda e invadem esta página
 function seamItems(pg){
   if (!isScroll(S.paper)) return [];
-  const H = PAPER_SIZES.scroll[2], out = [], up = S.pages[pg.i - 2], dn = S.pages[pg.i];
-  if (up){ let p; for (const st of up.strokes) if (!isOv(st) && markBounds(st)[1] < 0) out.push([st, p || (p = shiftedPg(pg, H))]); }
-  if (dn){ let p; for (const st of dn.strokes) if (!isOv(st) && markBounds(st)[3] > H) out.push([st, p || (p = shiftedPg(pg, -H))]); }
+  const hOf = q => q.vp.height / q.vp.scale, out = [], up = S.pages[pg.i - 2], dn = S.pages[pg.i];
+  if (up){ let p; for (const st of up.strokes) if (!isOv(st) && markBounds(st)[1] < 0) out.push([st, p || (p = shiftedPg(pg, hOf(pg)))]); }
+  if (dn){ const H = hOf(dn); let p; for (const st of dn.strokes) if (!isOv(st) && markBounds(st)[3] > H + .01) out.push([st, p || (p = shiftedPg(pg, -H))]); }
   return out;
 }
 function drawInk(pg, solo){
@@ -4515,9 +4520,9 @@ function pdfDate(){ const d = new Date(), z = n => String(n).padStart(2, '0'); r
 
 let ghostN = 0;
 function seamGhosts(doc, pages, pg, list, idx){
-  const H = PAPER_SIZES.scroll[2], b = list.map(markBounds);
+  const H = pages[pg.i - 1].getHeight(), b = list.map(markBounds);
   const go = (pi, dy) => { if (pages[pi]) ghostN++, addInk(doc, pages[pi], list.map(m => ({ ...m, pts:m.pts.map(([x, y, w]) => [x, y + dy, w]), _sm:null, _bb:null })), idx++, true); };
-  if (b.some(q => q[1] < 0)) go(pg.i, H);        // vazou pra baixo → próximo pedaço
+  if (b.some(q => q[1] < 0)) go(pg.i, pages[pg.i]?.getHeight());        // vazou pra baixo → próximo pedaço
   if (b.some(q => q[3] > H)) go(pg.i - 2, -H);   // vazou pra cima → pedaço anterior
   return idx;
 }
