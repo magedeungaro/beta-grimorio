@@ -691,7 +691,7 @@ body.dragging .card{border-color:var(--accent);background:rgba(139,92,246,.12)}
       <p class="fine" id="privacyNote">Tudo acontece neste aparelho. O arquivo não é enviado pra lugar nenhum.</p>
       <p class="fine legal"><a href="privacidade.html" target="_blank" rel="noopener">Privacidade</a> · <a href="termos.html" target="_blank" rel="noopener">Termos de uso</a></p>
       <p class="made">feito por <a href="https://www.instagram.com/magenifica.dev/" target="_blank" rel="noopener">Magenifica</a></p>
-      <p class="fine ver">versão 2026.12.25-152113-beta</p>
+      <p class="fine ver">versão 2026.12.25-152907-beta</p>
     </div>
   </div>
   <div id="pages"></div>
@@ -1778,6 +1778,7 @@ const OCARINAS = {
     notes:[['C3 \\267 D\\3633', 'm i M I t T'], ['D3 \\267 R\\3513', 'm i I t T'], ['E3 \\267 Mi3', 'm i M t T'], ['F3 \\267 F\\3413', 'm i t T'], ['G3 \\267 Sol3', 'i I t T'], ['A3 \\267 L\\3413', 'i t T'], ['B3 \\267 Si3', 'M t T'], ['C4 \\267 D\\3634', 't T'], ['D4 \\267 R\\3514', 't'], ['E4 \\267 Mi4', '']] },
   // transversal, no formato das tablaturas: letra = nota, i/m/r/p = dedos da esquerda, I/M/R/P = da direita, s/S = furinhos, t/T = polegares
   12:{ nm:'12 furos', w:222, h:112, rows:[3, 3, 3, 3, 3, 3, 3], max:150, roll:250, tab:true,
+    foot:[['Oitavas como no violino \\(Sol2, R\\3513, L\\3413, Mi4\\): C3 \\351 o D\\363 central, o C4 da numera\\347\\343o internacional.', 40.745], ['A ocarina Alto C soa uma oitava acima do que est\\341 escrito: no afinador, este C3 aparece como C5.', 39.756]],   // notinha das oitavas: [texto, largura em Times-Italic 1pt]
     holes:{ i:[19, 25, 8.6], m:[45, 18, 8.6], r:[71, 15, 8.6], p:[96, 13, 8.6], I:[103, 43, 8.6], M:[129, 35, 8.6], R:[153, 28, 8.6], P:[177, 21, 8.6], s:[51, 35, 5.6], S:[123, 17, 5.6], t:[14, 73, 10.5], T:[79, 92, 10.5] },
     notes:[['L\\3412', 'p r m i I M R P s S t T', 'A2'], ['L\\3412# = B2b', 'p r m i I M R P s t T', 'A2#'], ['Si2 = C3b', 'p r m i I M R P S t T', 'B2'],
       ['D\\3633', 'p r m i I M R P t T', 'C3'], ['D\\3633# = D3b', 'p r m i I M R S t T', 'C3#'], ['R\\3513', 'p r m i I M R t T', 'D3'],
@@ -1824,7 +1825,9 @@ function musicOps(pp, oca){
     limit = ty - 9 * MM;
     if (OCARINAS[oca]){
       const mx = Math.min(m, 12 * MM);   // folha só da ocarina: as pautas começam na próxima
-      return head + ocarinaOps(OCARINAS[oca], mx, w - mx, ty - 15 * MM, 10 * MM, ink, pop, f);
+      const o = OCARINAS[oca], base = sc ? 38 : 34;
+      if (o.foot) head += `q ${ink} rg\n` + o.foot.map(([t, tw1], k) => { const fs = Math.min(9.5, (w - 2 * m) / Math.max(...o.foot.map(q => q[1]))); return `BT /OcaI ${f(fs)} Tf ${f((w - tw1 * fs) / 2)} ${f(base - k * fs * 1.35)} Td (${t}) Tj ET\n`; }).join('') + 'Q\n';
+      return head + ocarinaOps(o, mx, w - mx, ty - (o.foot && !sc ? 12 : 15) * MM, o.foot ? base + 16 : 10 * MM, ink, pop, f);
     }
   }
   let o = `q ${line} RG 0.6 w\n`;
@@ -1841,7 +1844,7 @@ const ocaExtra = (kind, oca) => isMusic(kind) && OCARINAS[oca] ? 1 : 0;
 function addPaperPages(doc, pp, n, oca){
   const ctx = doc.context;
   const parch = isParch(pp.kind), music = isMusic(pp.kind), ops = paperOps(pp), [w, h0] = paperDims(pp);
-  const form = (body, h = h0) => ctx.register(ctx.flateStream(body, { Type:'XObject', Subtype:'Form', FormType:1, BBox:isScroll(pp) ? [0, -3, w, h + 3] : [0, 0, w, h], Resources:{ ...(parch ? { ExtGState:PARCH_GS } : {}), ...(music ? { Font:{ OcaF:{ Type:'Font', Subtype:'Type1', BaseFont:'Helvetica-Bold', Encoding:'WinAnsiEncoding' }, OcaL:{ Type:'Font', Subtype:'Type1', BaseFont:'Times-BoldItalic', Encoding:'WinAnsiEncoding' } } } : {}) } }));
+  const form = (body, h = h0) => ctx.register(ctx.flateStream(body, { Type:'XObject', Subtype:'Form', FormType:1, BBox:isScroll(pp) ? [0, -3, w, h + 3] : [0, 0, w, h], Resources:{ ...(parch ? { ExtGState:PARCH_GS } : {}), ...(music ? { Font:{ OcaF:{ Type:'Font', Subtype:'Type1', BaseFont:'Helvetica-Bold', Encoding:'WinAnsiEncoding' }, OcaL:{ Type:'Font', Subtype:'Type1', BaseFont:'Times-BoldItalic', Encoding:'WinAnsiEncoding' }, OcaI:{ Type:'Font', Subtype:'Type1', BaseFont:'Times-Italic', Encoding:'WinAnsiEncoding' } } } : {}) } }));
   const staff = music ? musicOps(pp) : '', shared = parch ? null : form(ops + staff);
   for (let i = 0; i < n; i++){
     // no pergaminho a textura vem antes da pauta, pra pauta ficar por cima
@@ -2411,7 +2414,7 @@ const Unlock = (() => {
 
 /* ---------- oráculo: significado de uma palavra sussurrada (Wiktionary, só quando pedem) ---------- */
 const Oracle = (() => {
-  const WIKT = 'https://en.wiktionary.org', WIKT_PT = 'https://pt.wiktionary.org', KEY = 'grimorio.oracle', MAX = 150, UA = 'Grimorio/2026.12.25-152113-beta (https://grimorio.magenifica.dev)';
+  const WIKT = 'https://en.wiktionary.org', WIKT_PT = 'https://pt.wiktionary.org', KEY = 'grimorio.oracle', MAX = 150, UA = 'Grimorio/2026.12.25-152907-beta (https://grimorio.magenifica.dev)';
   const POS = { Noun:'substantivo', Verb:'verbo', Adjective:'adjetivo', Adverb:'advérbio', Pronoun:'pronome', Preposition:'preposição', Conjunction:'conjunção',
     Interjection:'interjeição', Determiner:'determinante', Article:'artigo', Numeral:'numeral', Particle:'partícula', 'Proper noun':'nome próprio', Phrase:'expressão',
     'Prepositional phrase':'expressão', Idiom:'expressão idiomática', Prefix:'prefixo', Suffix:'sufixo', Contraction:'contração', Abbreviation:'abreviação', Initialism:'sigla', Acronym:'acrônimo' };
