@@ -691,7 +691,7 @@ body.dragging .card{border-color:var(--accent);background:rgba(139,92,246,.12)}
       <p class="fine" id="privacyNote">Tudo acontece neste aparelho. O arquivo não é enviado pra lugar nenhum.</p>
       <p class="fine legal"><a href="privacidade.html" target="_blank" rel="noopener">Privacidade</a> · <a href="termos.html" target="_blank" rel="noopener">Termos de uso</a></p>
       <p class="made">feito por <a href="https://www.instagram.com/magenifica.dev/" target="_blank" rel="noopener">Magenifica</a></p>
-      <p class="fine ver">versão 2026.12.25-152907-beta</p>
+      <p class="fine ver">versão 2026.12.25-153649-beta</p>
     </div>
   </div>
   <div id="pages"></div>
@@ -1771,22 +1771,22 @@ const OCARINAS = {
   4:{ nm:'4 furos', w:100, h:78, rows:[3, 3, 2], max:92, roll:170,
     holes:{ m:[34, 24, 11], M:[66, 24, 11], i:[31, 53, 11], I:[69, 53, 11] },
     body:[50, 39, 46, 38],
-    notes:[['C3 \\267 D\\3633', 'm i M I'], ['D3 \\267 R\\3513', 'm i I'], ['E3 \\267 Mi3', 'm i M'], ['F3 \\267 F\\3413', 'm i'], ['G3 \\267 Sol3', 'i I'], ['A3 \\267 L\\3413', 'i'], ['B3 \\267 Si3', 'M'], ['C4 \\267 D\\3634', '']] },
+    notes:[['C4 \\267 D\\3634', 'm i M I'], ['D4 \\267 R\\3514', 'm i I'], ['E4 \\267 Mi4', 'm i M'], ['F4 \\267 F\\3414', 'm i'], ['G4 \\267 Sol4', 'i I'], ['A4 \\267 L\\3414', 'i'], ['B4 \\267 Si4', 'M'], ['C5 \\267 D\\3635', '']] },
   6:{ nm:'6 furos', w:100, h:102, rows:[3, 4, 3], max:84, roll:190,
     holes:{ m:[34, 24, 11], M:[66, 24, 11], i:[31, 53, 11], I:[69, 53, 11], t:[30, 92, 9], T:[70, 92, 9] },
     body:[50, 39, 46, 38],
-    notes:[['C3 \\267 D\\3633', 'm i M I t T'], ['D3 \\267 R\\3513', 'm i I t T'], ['E3 \\267 Mi3', 'm i M t T'], ['F3 \\267 F\\3413', 'm i t T'], ['G3 \\267 Sol3', 'i I t T'], ['A3 \\267 L\\3413', 'i t T'], ['B3 \\267 Si3', 'M t T'], ['C4 \\267 D\\3634', 't T'], ['D4 \\267 R\\3514', 't'], ['E4 \\267 Mi4', '']] },
+    notes:[['C4 \\267 D\\3634', 'm i M I t T'], ['D4 \\267 R\\3514', 'm i I t T'], ['E4 \\267 Mi4', 'm i M t T'], ['F4 \\267 F\\3414', 'm i t T'], ['G4 \\267 Sol4', 'i I t T'], ['A4 \\267 L\\3414', 'i t T'], ['B4 \\267 Si4', 'M t T'], ['C5 \\267 D\\3635', 't T'], ['D5 \\267 R\\3515', 't'], ['E5 \\267 Mi5', '']] },
   // transversal, no formato das tablaturas: letra = nota, i/m/r/p = dedos da esquerda, I/M/R/P = da direita, s/S = furinhos, t/T = polegares
   12:{ nm:'12 furos', w:222, h:112, rows:[3, 3, 3, 3, 3, 3, 3], max:150, roll:250, tab:true,
-    foot:[['Oitavas como no violino \\(Sol2, R\\3513, L\\3413, Mi4\\): C3 \\351 o D\\363 central, o C4 da numera\\347\\343o internacional.', 40.745], ['A ocarina Alto C soa uma oitava acima do que est\\341 escrito: no afinador, este C3 aparece como C5.', 39.756]],   // notinha das oitavas: [texto, largura em Times-Italic 1pt]
+    foot:[['Mesmas oitavas do violino, em som real: C4 \\351 o D\\363 da corda L\\341. Leia como no violino, sem transpor.', 40.659], ['O afinador conta uma oitava a mais: este C4 aparece nele como C5.', 27.468]],   // notinha das oitavas: [texto, largura em Times-Italic 1pt]
     holes:{ i:[19, 25, 8.6], m:[45, 18, 8.6], r:[71, 15, 8.6], p:[96, 13, 8.6], I:[103, 43, 8.6], M:[129, 35, 8.6], R:[153, 28, 8.6], P:[177, 21, 8.6], s:[51, 35, 5.6], S:[123, 17, 5.6], t:[14, 73, 10.5], T:[79, 92, 10.5] },
-    notes:[['L\\3412', 'p r m i I M R P s S t T', 'A2'], ['L\\3412# = B2b', 'p r m i I M R P s t T', 'A2#'], ['Si2 = C3b', 'p r m i I M R P S t T', 'B2'],
-      ['D\\3633', 'p r m i I M R P t T', 'C3'], ['D\\3633# = D3b', 'p r m i I M R S t T', 'C3#'], ['R\\3513', 'p r m i I M R t T', 'D3'],
-      ['R\\3513# = E3b', 'p r m i I M S t T', 'D3#'], ['Mi3 = F3b', 'p r m i I M t T', 'E3'], ['F\\3413', 'p r m i I t T', 'F3'],
-      ['F\\3413# = G3b', 'p r m i R t T', 'F3#'], ['Sol3', 'p r m i t T', 'G3'], ['Sol3# = A3b', 'p m i R t T', 'G3#'],
-      ['L\\3413', 'p m i t T', 'A3'], ['L\\3413# = B3b', 'p i R t T', 'A3#'], ['Si3 = C4b', 'p i t T', 'B3'],
-      ['D\\3634', 'p t T', 'C4'], ['D\\3634# = D4b', 'p R T', 'C4#'], ['R\\3514', 'p T', 'D4'],
-      ['R\\3514# = E4b', 'p R', 'D4#'], ['Mi4 = F4b', 'p', 'E4'], ['F\\3414', '', 'F4']] },
+    notes:[['L\\3413', 'p r m i I M R P s S t T', 'A3'], ['L\\3413# = B3b', 'p r m i I M R P s t T', 'A3#'], ['Si3 = C4b', 'p r m i I M R P S t T', 'B3'],
+      ['D\\3634', 'p r m i I M R P t T', 'C4'], ['D\\3634# = D4b', 'p r m i I M R S t T', 'C4#'], ['R\\3514', 'p r m i I M R t T', 'D4'],
+      ['R\\3514# = E4b', 'p r m i I M S t T', 'D4#'], ['Mi4 = F4b', 'p r m i I M t T', 'E4'], ['F\\3414', 'p r m i I t T', 'F4'],
+      ['F\\3414# = G4b', 'p r m i R t T', 'F4#'], ['Sol4', 'p r m i t T', 'G4'], ['Sol4# = A4b', 'p m i R t T', 'G4#'],
+      ['L\\3414', 'p m i t T', 'A4'], ['L\\3414# = B4b', 'p i R t T', 'A4#'], ['Si4 = C5b', 'p i t T', 'B4'],
+      ['D\\3635', 'p t T', 'C5'], ['D\\3635# = D5b', 'p R T', 'C5#'], ['R\\3515', 'p T', 'D5'],
+      ['R\\3515# = E5b', 'p R', 'D5#'], ['Mi5 = F5b', 'p', 'E5'], ['F\\3415', '', 'F5']] },
 };
 const HELV_B = { ' ':278, a:556, d:611, e:556, g:611, o:611, r:389, u:611, v:556, D:722, R:722, M:833, F:611, S:667, L:611, i:278, l:278, '\\363':611, '\\351':556, '\\341':556, '\\267':278, C:722, A:722, B:722, E:667, G:778 };
 const helvW = t => (t.match(/\\\d{3}|./g) || []).reduce((n, c) => n + (HELV_B[c] || 600), 0) / 1000;
@@ -2414,7 +2414,7 @@ const Unlock = (() => {
 
 /* ---------- oráculo: significado de uma palavra sussurrada (Wiktionary, só quando pedem) ---------- */
 const Oracle = (() => {
-  const WIKT = 'https://en.wiktionary.org', WIKT_PT = 'https://pt.wiktionary.org', KEY = 'grimorio.oracle', MAX = 150, UA = 'Grimorio/2026.12.25-152907-beta (https://grimorio.magenifica.dev)';
+  const WIKT = 'https://en.wiktionary.org', WIKT_PT = 'https://pt.wiktionary.org', KEY = 'grimorio.oracle', MAX = 150, UA = 'Grimorio/2026.12.25-153649-beta (https://grimorio.magenifica.dev)';
   const POS = { Noun:'substantivo', Verb:'verbo', Adjective:'adjetivo', Adverb:'advérbio', Pronoun:'pronome', Preposition:'preposição', Conjunction:'conjunção',
     Interjection:'interjeição', Determiner:'determinante', Article:'artigo', Numeral:'numeral', Particle:'partícula', 'Proper noun':'nome próprio', Phrase:'expressão',
     'Prepositional phrase':'expressão', Idiom:'expressão idiomática', Prefix:'prefixo', Suffix:'sufixo', Contraction:'contração', Abbreviation:'abreviação', Initialism:'sigla', Acronym:'acrônimo' };
